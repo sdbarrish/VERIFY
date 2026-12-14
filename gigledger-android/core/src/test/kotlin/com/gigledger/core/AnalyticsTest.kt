@@ -37,6 +37,13 @@ class AnalyticsTest {
         assertNull(s.activeShare)
     }
 
+    @Test fun activeHourlyIgnoresShiftsWithoutActiveTime() {
+        // One shift reports 60 active minutes on $30; the other ($50) reports none and must not count.
+        val s = a.summarize(listOf(shift(9, 11, 60, 0.0, 3000, 0), shift(12, 14, null, 0.0, 5000, 0)))
+        assertEquals(3_000, s.activeHourlyCents)
+        assertEquals(0.5, s.activeShare)
+    }
+
     @Test fun hourBucketsSplitAcrossHours() {
         // 17:00–19:00, profit $40 spread evenly → $20 in hours 17 and 18.
         val b = a.byHourOfDay(listOf(shift(17, 19, null, 0.0, 4000, 0)))

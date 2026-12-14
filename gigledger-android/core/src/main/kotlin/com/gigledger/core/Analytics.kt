@@ -30,6 +30,8 @@ data class Summary(
     val activeMinutes: Long,
     /** Elapsed minutes of only those shifts that report active time, so active % compares like with like. */
     val elapsedMinutesWithActive: Long,
+    /** Gross of only those shifts that report active time, so active $/hr isn't inflated by shifts without it. */
+    val grossCentsWithActive: Long,
     val miles: Double,
     val deliveries: Int,
 ) {
@@ -42,7 +44,7 @@ data class Summary(
     val trueHourlyCents: Long? get() = perHour(profitCents, elapsedMinutes)
 
     /** Gross per hour of time on deliveries only: what the apps advertise. */
-    val activeHourlyCents: Long? get() = perHour(grossCents, activeMinutes)
+    val activeHourlyCents: Long? get() = perHour(grossCentsWithActive, activeMinutes)
 
     val grossPerMileCents: Long? get() = if (miles > 0) (grossCents / miles).roundToLong() else null
 
@@ -117,6 +119,7 @@ class Analytics(private val settings: Settings) {
             elapsedMinutes = shifts.sumOf { it.elapsedMinutes },
             activeMinutes = shifts.sumOf { (it.activeMinutes ?: 0).toLong() },
             elapsedMinutesWithActive = shifts.filter { it.activeMinutes != null }.sumOf { it.elapsedMinutes },
+            grossCentsWithActive = shifts.filter { it.activeMinutes != null }.sumOf { it.grossCents },
             miles = shifts.sumOf { it.miles },
             deliveries = shifts.sumOf { it.deliveries },
         )
